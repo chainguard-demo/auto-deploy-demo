@@ -1,8 +1,14 @@
 name: deploy-main
 
+# Runs on the push to main that merging the updates workflow's
+# apply-cve-fix PR produces (it is the only change to new-image.txt). A
+# pull_request trigger would run with a refs/pull/... ref, which the
+# demo-main environment's main-only branch policy refuses (VUL-965).
 on:
-  pull_request:
-    types: [closed]
+  push:
+    branches: [main]
+    paths:
+      - demo-results/new-image.txt
 
 env:
   AWS_REGION: us-west-2
@@ -17,10 +23,8 @@ permissions: {}
 
 jobs:
   push-image:
-    if: >
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.head.ref == 'apply-cve-fix'
     runs-on: ubuntu-latest
+    environment: demo-main
     permissions:
       contents: read
       id-token: write
@@ -152,6 +156,7 @@ jobs:
     needs: [push-image]
     if: needs.push-image.result == 'success'
     runs-on: ubuntu-latest
+    environment: demo-main
     permissions:
       contents: read
       id-token: write
