@@ -20,6 +20,7 @@ permissions: {}
 jobs:
   check-for-fixes:
     runs-on: ubuntu-latest
+    environment: demo-main
     permissions:
       contents: write
       pull-requests: write
